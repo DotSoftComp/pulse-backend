@@ -1,11 +1,16 @@
 // src/API/auth/register.ts
 import { FastifyInstance } from 'fastify';
 import { prisma } from '../../../lib/prisma';
+import bcrypt from 'bcrypt';
 
 export async function authRegisterRoutes(app: FastifyInstance) {
+
+    app.post('/verifyTokenValidity', { preHandler: [app.authenticate] },async (request:any) => {
+    
+    });
+
     app.post('/signup', async (request, reply) => {
         const { email, password, name } = request.body as any;
-        const bcrypt = await import('bcrypt');
 
         const hashed = await bcrypt.hash(password, 10);
 
@@ -32,8 +37,6 @@ export async function authRegisterRoutes(app: FastifyInstance) {
             password: string;
         };
 
-        const bcrypt = await import('bcrypt');
-
         const user = await prisma.user.findUnique({
             where: { email },
         });
@@ -52,12 +55,12 @@ export async function authRegisterRoutes(app: FastifyInstance) {
 
         const token = app.jwt.sign(
             { id: user.id, email: user.email },
-            { expiresIn: '15m' }
+            { expiresIn: '7d' }
         );
 
         const refreshToken = app.jwt.sign(
             { id: user.id },
-            { expiresIn: '7d' }
+            { expiresIn: '15m' }
         );
 
         return {
